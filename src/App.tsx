@@ -1,26 +1,48 @@
-import { Button } from './ui/Button'
-import { Sheet } from './ui/Sheet'
-import { Signal } from './ui/Signal'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
+import { RouterProvider } from '@tanstack/react-router'
+import { useState } from 'react'
+import type { Connection } from './api/connection'
+import { ConnectPage } from './app/ConnectPage'
+import { ConnectionProvider, useConnectionState } from './app/connection-context'
+import { createQueryClient } from './app/query-client'
+import { createAppRouter } from './app/router'
 
-export function App() {
+const startBrowserDemo = () => import('./demo/browser').then((m) => m.startDemo())
+
+function Gate({
+  router,
+  startDemo,
+}: {
+  router: ReturnType<typeof createAppRouter>
+  startDemo: () => Promise<void>
+}) {
+  const { connection } = useConnectionState()
+  // Remounting the router per relay drops any page state that belonged to the old one.
+  return connection ? (
+    <RouterProvider key={connection.baseUrl} router={router} />
+  ) : (
+    <ConnectPage startDemo={startDemo} />
+  )
+}
+
+export function App({
+  queryClient = createQueryClient(),
+  router = createAppRouter(),
+  initialConnection,
+  startDemo = startBrowserDemo,
+}: {
+  queryClient?: QueryClient
+  router?: ReturnType<typeof createAppRouter>
+  initialConnection?: Connection | null
+  /** Starts the mock API; tests already run one in Node. */
+  startDemo?: () => Promise<void>
+}) {
+  const [client] = useState(queryClient)
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 px-6">
-      <p className="font-display text-sm font-semibold">Relay console</p>
-      <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight">
-        Connect a relay to see where your webhooks go.
-      </h1>
-      <Sheet>
-        <div className="flex flex-wrap gap-5 pt-5">
-          <Signal outcome="ok" />
-          <Signal outcome="warn" />
-          <Signal outcome="fail" />
-          <Signal outcome="idle" />
-        </div>
-        <div className="mt-5 flex gap-2">
-          <Button variant="primary">Connect</Button>
-          <Button>Use demo data</Button>
-        </div>
-      </Sheet>
-    </main>
+    <QueryClientProvider client={client}>
+      <ConnectionProvider {...(initialConnection !== undefined && { initial: initialConnection })}>
+        <Gate router={router} startDemo={startDemo} />
+      </ConnectionProvider>
+    </QueryClientProvider>
   )
 }
