@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+/*
+ * Relay console tokens. The ground is a cool sage grey so white panels read as
+ * sheets laid on a desk; cobalt is reserved for routes (traffic that flows), and the
+ * three signal colours only ever mean delivery outcomes.
+ */
+@theme {
+  --color-ground: #e9ece8;
+  --color-sheet: #fafbf9;
+  --color-ink: #121719;
+  --color-ink-2: #3c4648;
+  --color-muted: #5f6b6d;
+  --color-line: #cfd6d2;
+  --color-line-strong: #a9b3ae;
+  --color-route: #2d4bd1;
+  --color-route-soft: #dfe5fb;
+  --color-ok: #1d8160;
+  --color-ok-soft: #dcefe6;
+  --color-warn: #b97f03;
+  --color-warn-soft: #f6ebcf;
+  --color-fail: #c93a22;
+  --color-fail-soft: #f7ddd7;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* A modular scale (1.2) set from 15px body text. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.62rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 2.9rem;
+
+  --radius-sheet: 14px;
+  --radius-control: 8px;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Numbers in tables and counters line up. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-route);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-route-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
