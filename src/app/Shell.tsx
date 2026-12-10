@@ -5,7 +5,10 @@ import { statsQuery } from '@/api/queries'
 import { Signal } from '@/ui/Signal'
 import { useConnection, useConnectionState } from './connection-context'
 
-export const NAV = [{ to: '/', label: 'Overview' }] as const
+export const NAV = [
+  { to: '/', label: 'Overview' },
+  { to: '/events', label: 'Events' },
+] as const
 
 export function Shell() {
   const connection = useConnection()
