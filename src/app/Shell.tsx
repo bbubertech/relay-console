@@ -22,24 +22,27 @@ export function Shell() {
         Skip to content
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-ground/90 backdrop-blur supports-[backdrop-filter]:bg-ground/75">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-5">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-5">
           <Link to="/" className="flex items-center gap-2.5 font-display font-semibold">
             <img src="/favicon.svg" alt="" className="size-6" />
-            Relay console
+            <span className="max-sm:sr-only">Relay console</span>
           </Link>
-          <nav aria-label="Main" className="flex h-full items-stretch gap-1">
+          <nav
+            aria-label="Main"
+            className="-mx-1 flex h-full min-w-0 items-stretch gap-1 overflow-x-auto"
+          >
             {NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 activeOptions={{ exact: item.to === '/', includeSearch: false }}
-                className="relative flex items-center px-3 text-sm text-ink-2 transition-colors hover:text-ink data-[status=active]:font-medium data-[status=active]:text-ink data-[status=active]:after:absolute data-[status=active]:after:inset-x-3 data-[status=active]:after:bottom-0 data-[status=active]:after:h-0.5 data-[status=active]:after:bg-ink"
+                className="relative flex shrink-0 items-center px-3 text-sm text-ink-2 transition-colors hover:text-ink data-[status=active]:font-medium data-[status=active]:text-ink data-[status=active]:after:absolute data-[status=active]:after:inset-x-3 data-[status=active]:after:bottom-0 data-[status=active]:after:h-0.5 data-[status=active]:after:bg-ink"
               >
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-4">
+          <div className="ml-auto flex shrink-0 items-center gap-4">
             <span className="hidden text-sm text-muted sm:inline">
               {connection.demo ? 'Demo data' : hostOf(connection.baseUrl)}
             </span>

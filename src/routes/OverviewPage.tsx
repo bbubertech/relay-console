@@ -4,7 +4,11 @@ import { useConnection } from '@/app/connection-context'
 import { formatNumber } from '@/app/format'
 import { headline } from '@/app/headline'
 import { cx } from '@/ui/cx'
+import { NeedsAttention } from '@/overview/NeedsAttention'
+import { RouteMap } from '@/overview/RouteMap'
+import { Throughput } from '@/overview/Throughput'
 import { QueryState } from '@/ui/QueryState'
+import { Sheet } from '@/ui/Sheet'
 
 export function OverviewPage() {
   const connection = useConnection()
@@ -40,6 +44,21 @@ export function OverviewPage() {
                 </div>
               ))}
             </dl>
+
+            <Sheet className="px-1 pt-2 md:px-4 md:pt-5" flush>
+              <div className="px-4 pb-4 md:px-0">
+                <RouteMap stats={stats} />
+              </div>
+            </Sheet>
+
+            <div className="grid items-start gap-6 lg:grid-cols-[1.7fr_1fr]">
+              <Sheet title="Deliveries per hour">
+                <Throughput stats={stats} />
+              </Sheet>
+              <Sheet title="Needs attention">
+                <NeedsAttention failures={stats.failures} />
+              </Sheet>
+            </div>
           </div>
         )
       }}
