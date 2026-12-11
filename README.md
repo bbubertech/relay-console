@@ -1,30 +1,88 @@
 # relay-console
 
 An operations console for [webhook-relay](https://github.com/bbubertech/webhook-relay).
-It shows where webhooks flow and where they are stuck, and turns the usual fixes into
-one click.
+It shows where webhooks flow and where they are stuck, and turns the usual fixes
+(retry, pause, rotate a secret) into one click.
 
-Work in progress.
+**[Open the live demo](https://bbubertech.github.io/relay-console/?demo)**. It runs
+entirely in the browser on a day of made-up traffic, with an outage on one destination.
+
+![Overview: a headline naming the failing destination, the route map and hourly deliveries](docs/screenshots/overview.png)
+
+## What it does
+
+- **Overview.** One sentence says the worst thing happening right now. Below it, a
+  route map draws every source and destination: line weight follows volume, colour
+  follows the last three hours' health, and pulses travel along live routes.
+- **Events.** Every accepted webhook, newest first, with source and type filters in
+  the URL. Opening one shows each destination's delivery and the payload.
+- **Deliveries.** The ones that gave up, the ones retrying, and the ones delivered.
+  Select several and retry them together.
+- **Routes.** Sources and their destinations. Add, edit, pause or delete a destination;
+  rotate a source's secret. New secrets are shown once.
+- **Jump anywhere** with <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>, or <kbd>g</kbd> then
+  <kbd>o</kbd>, <kbd>e</kbd>, <kbd>d</kbd> or <kbd>r</kbd>.
+
+|                                                                               |                                                                                       |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![Event detail panel with deliveries and payload](docs/screenshots/event.png) | ![Deliveries that gave up, three selected for retry](docs/screenshots/deliveries.png) |
+| ![Routes grouped by source with pause switches](docs/screenshots/routes.png)  | <img src="docs/screenshots/mobile.png" alt="Overview on a phone" width="260">         |
 
 ## Stack
 
 - React 19, TypeScript (strict), Vite
-- TanStack Router and TanStack Query; every API response is parsed with Zod
-- React Aria Components for accessible form fields
-- Mock Service Worker for the demo mode and the tests
+- **TanStack Router** with Zod-validated search params, so every view has a URL
+- **TanStack Query** for caching, polling and optimistic updates; **TanStack Table**
+  and **TanStack Form**
+- **React Aria Components** for the select, switch, fields and side panels: focus
+  handling and keyboard support come from a tested library rather than hand-rolled code
+- **visx** for the chart, **Motion** for the one animated moment, **cmdk** for the
+  palette, **Sonner** for toasts
+- **Mock Service Worker** for the demo and the tests
 - Tailwind CSS 4 with design tokens; see [docs/design.md](docs/design.md)
-- Vitest and Testing Library; ESLint and Prettier on GitHub Actions
 
-## Running locally
+## How it fits together
+
+```
+src/
+  api/        client, Zod schemas, queries and mutations
+  app/        connection, router, shell, palette, formatting
+  overview/   route map layout (pure functions) and its SVG
+  events/     table and detail panel
+  deliveries/ search params
+  routing/    source and destination forms
+  demo/       seeded demo world and MSW handlers
+  ui/         small components on React Aria
+```
+
+Every response from the relay is parsed with Zod at the edge, so a relay on a
+different version fails with a clear message instead of rendering `undefined`. The
+cache is keyed by the relay's address, and disconnecting clears it, so nothing from one
+relay can show up while looking at another.
+
+## Running it
 
 ```bash
 npm install
 npm run dev
 ```
 
-Choose **Use demo data** to explore a day of made-up traffic without a relay. The demo
-is a Mock Service Worker that answers like webhook-relay's admin API, including its
-status codes and validation errors.
+Choose **Use demo data**, or enter a relay's address and its `ADMIN_TOKEN`. The token
+stays in this tab's session storage and is sent only to that relay. The relay needs to
+allow the console's origin if they are served from different hosts.
 
-To use a real relay, enter its address and `ADMIN_TOKEN`. The token stays in this
-tab's session storage and is sent only to that relay.
+## Tests
+
+```bash
+npm test
+```
+
+The tests render the whole app against the same mock handlers the demo uses: connecting,
+the route map layout, URL filters, the event panel, bulk retry with a partial failure,
+form validation from the browser and from the relay, and keyboard navigation. CI runs
+lint, formatting, type checks, tests and a build on every push, and publishes the demo
+to GitHub Pages.
+
+## License
+
+MIT

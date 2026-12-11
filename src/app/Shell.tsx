@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { hostOf } from './format'
 import { statsQuery } from '@/api/queries'
 import { Signal } from '@/ui/Signal'
+import { CommandPalette } from './CommandPalette'
 import { useConnection, useConnectionState } from './connection-context'
 
 export const NAV = [
@@ -30,7 +31,7 @@ export function Shell() {
       <header className="sticky top-0 z-30 border-b border-line bg-ground/90 backdrop-blur supports-[backdrop-filter]:bg-ground/75">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-5">
           <Link to="/" className="flex items-center gap-2.5 font-display font-semibold">
-            <img src="/favicon.svg" alt="" className="size-6" />
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-6" />
             <span className="max-sm:sr-only">Relay console</span>
           </Link>
           <nav
@@ -49,13 +50,16 @@ export function Shell() {
             ))}
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-4">
+            <CommandPalette />
             <span className="hidden text-sm text-muted sm:inline">
               {connection.demo ? 'Demo data' : hostOf(connection.baseUrl)}
             </span>
-            <Signal
-              outcome={isError ? 'fail' : isSuccess ? 'ok' : 'idle'}
-              label={isError ? 'Unreachable' : isSuccess ? 'Connected' : 'Connecting'}
-            />
+            <span className="max-sm:[&>span>span:last-child]:sr-only">
+              <Signal
+                outcome={isError ? 'fail' : isSuccess ? 'ok' : 'idle'}
+                label={isError ? 'Unreachable' : isSuccess ? 'Connected' : 'Connecting'}
+              />
+            </span>
             <button
               type="button"
               onClick={disconnect}
