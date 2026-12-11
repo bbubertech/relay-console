@@ -56,7 +56,7 @@ export function OverviewPage() {
                 <Throughput stats={stats} />
               </Sheet>
               <Sheet title="Needs attention">
-                <NeedsAttention failures={stats.failures} />
+                <NeedsAttention failures={stats.failures} destinations={stats.destinations} />
               </Sheet>
             </div>
           </div>

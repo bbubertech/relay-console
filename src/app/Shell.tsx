@@ -1,4 +1,5 @@
 import { Link, Outlet } from '@tanstack/react-router'
+import { Toaster } from 'sonner'
 import { useQuery } from '@tanstack/react-query'
 import { hostOf } from './format'
 import { statsQuery } from '@/api/queries'
@@ -8,6 +9,8 @@ import { useConnection, useConnectionState } from './connection-context'
 export const NAV = [
   { to: '/', label: 'Overview' },
   { to: '/events', label: 'Events' },
+  { to: '/deliveries', label: 'Deliveries' },
+  { to: '/routes', label: 'Routes' },
 ] as const
 
 export function Shell() {
@@ -66,6 +69,12 @@ export function Shell() {
       <main id="main" className="mx-auto max-w-7xl px-5 pt-8 pb-20">
         <Outlet />
       </main>
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          className: '!rounded-control !border-line !bg-ink !text-sheet !font-sans',
+        }}
+      />
     </div>
   )
 }

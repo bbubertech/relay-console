@@ -117,7 +117,8 @@ export function RouteMap({ stats }: { stats: Stats }) {
           return (
             <Link
               key={d.id}
-              to="/"
+              to="/deliveries"
+              search={{ destination: d.id, status: r.health === 'retrying' ? 'retrying' : 'dead' }}
               aria-label={`${d.name}: ${word[r.health]}, ${percent(r.rate)} delivered today`}
               onMouseEnter={() => setFocus(d.id)}
               onMouseLeave={() => setFocus(null)}

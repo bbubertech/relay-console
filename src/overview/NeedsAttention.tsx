@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import type { Stats } from '@/api/schemas'
 import { plural, timeAgo } from '@/app/format'
 import { Signal } from '@/ui/Signal'
@@ -27,7 +28,14 @@ export function groupFailures(failures: Stats['failures']): Group[] {
   return [...groups.values()].sort((a, b) => b.dead - a.dead || b.retrying - a.retrying)
 }
 
-export function NeedsAttention({ failures }: { failures: Stats['failures'] }) {
+export function NeedsAttention({
+  failures,
+  destinations,
+}: {
+  failures: Stats['failures']
+  destinations: Stats['destinations']
+}) {
+  const idOf = (name: string) => destinations.find((d) => d.name === name)?.id
   if (failures.length === 0) {
     return (
       <p className="py-6 text-ink-2">
@@ -40,7 +48,16 @@ export function NeedsAttention({ failures }: { failures: Stats['failures'] }) {
       {groupFailures(failures).map((g) => (
         <li key={g.destination} className="flex flex-col gap-1.5 px-5 py-3.5">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="truncate font-medium">{g.destination}</span>
+            <Link
+              to="/deliveries"
+              search={{
+                destination: idOf(g.destination),
+                status: g.dead > 0 ? 'dead' : 'retrying',
+              }}
+              className="truncate font-medium underline-offset-4 hover:text-route hover:underline"
+            >
+              {g.destination}
+            </Link>
             <span className="shrink-0 text-sm text-muted">last {timeAgo(g.latest.updatedAt)}</span>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
