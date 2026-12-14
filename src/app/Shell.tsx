@@ -1,18 +1,23 @@
-import { Link, Outlet } from '@tanstack/react-router'
-import { Toaster } from 'sonner'
 import { useQuery } from '@tanstack/react-query'
-import { hostOf } from './format'
+import { Link, Outlet } from '@tanstack/react-router'
+import { Activity, Inbox, LogOut, Route, Send, type LucideIcon } from 'lucide-react'
+import { Toaster } from 'sonner'
 import { statsQuery } from '@/api/queries'
-import { Signal } from '@/ui/Signal'
+import { cx } from '@/ui/cx'
 import { CommandPalette } from './CommandPalette'
 import { useConnection, useConnectionState } from './connection-context'
+import { hostOf } from './format'
 
-export const NAV = [
-  { to: '/', label: 'Overview' },
-  { to: '/events', label: 'Events' },
-  { to: '/deliveries', label: 'Deliveries' },
-  { to: '/routes', label: 'Routes' },
-] as const
+export const NAV: readonly {
+  to: '/' | '/events' | '/deliveries' | '/routes'
+  label: string
+  icon: LucideIcon
+}[] = [
+  { to: '/', label: 'Status', icon: Activity },
+  { to: '/events', label: 'Events', icon: Inbox },
+  { to: '/deliveries', label: 'Deliveries', icon: Send },
+  { to: '/routes', label: 'Routes', icon: Route },
+]
 
 export function Shell() {
   const connection = useConnection()
@@ -24,60 +29,67 @@ export function Shell() {
     <div className="min-h-dvh">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-ink focus:px-3 focus:py-2 focus:text-sheet"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-sheet focus:px-3 focus:py-2 focus:text-ink"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-ground/90 backdrop-blur supports-[backdrop-filter]:bg-ground/75">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-5">
-          <Link to="/" className="flex items-center gap-2.5 font-display font-semibold">
+      {/* A signage bar: black, white lettering, the way platform signs read from afar. */}
+      <header className="sticky top-0 z-30 bg-sign text-on-sign">
+        <div className="mx-auto flex h-13 max-w-7xl items-stretch gap-2 px-3 sm:gap-6 sm:px-5">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-6" />
             <span className="max-sm:sr-only">Relay console</span>
           </Link>
-          <nav
-            aria-label="Main"
-            className="-mx-1 flex h-full min-w-0 items-stretch gap-1 overflow-x-auto"
-          >
-            {NAV.map((item) => (
+          <nav aria-label="Main" className="flex min-w-0 items-stretch overflow-x-auto">
+            {NAV.map(({ to, label, icon: Icon }) => (
               <Link
-                key={item.to}
-                to={item.to}
-                activeOptions={{ exact: item.to === '/', includeSearch: false }}
-                className="relative flex shrink-0 items-center px-3 text-sm text-ink-2 transition-colors hover:text-ink data-[status=active]:font-medium data-[status=active]:text-ink data-[status=active]:after:absolute data-[status=active]:after:inset-x-3 data-[status=active]:after:bottom-0 data-[status=active]:after:h-0.5 data-[status=active]:after:bg-ink"
+                key={to}
+                to={to}
+                activeOptions={{ exact: to === '/', includeSearch: false }}
+                className={cx(
+                  'relative flex shrink-0 items-center gap-2 px-3 text-sm font-semibold text-on-sign/70 transition-colors hover:text-on-sign',
+                  'data-[status=active]:text-on-sign data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:bottom-0 data-[status=active]:after:h-[3px] data-[status=active]:after:bg-on-sign',
+                )}
               >
-                {item.label}
+                <Icon aria-hidden className="size-4 max-sm:hidden" strokeWidth={2.25} />
+                {label}
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-4">
+          <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-4">
             <CommandPalette />
-            <span className="hidden text-sm text-muted sm:inline">
-              {connection.demo ? 'Demo data' : hostOf(connection.baseUrl)}
-            </span>
-            <span className="max-sm:[&>span>span:last-child]:sr-only">
-              <Signal
-                outcome={isError ? 'fail' : isSuccess ? 'ok' : 'idle'}
-                label={isError ? 'Unreachable' : isSuccess ? 'Connected' : 'Connecting'}
+            <span className="hidden items-center gap-2 text-sm text-on-sign/80 lg:flex">
+              <span
+                aria-hidden
+                className={cx(
+                  'size-2 rounded-full',
+                  isError ? 'bg-fail' : isSuccess ? 'bg-[#3ccf8e]' : 'bg-on-sign/40',
+                )}
               />
+              {isError
+                ? 'Relay unreachable'
+                : connection.demo
+                  ? 'Demo data'
+                  : hostOf(connection.baseUrl)}
             </span>
             <button
               type="button"
               onClick={disconnect}
-              className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
+              aria-label="Disconnect"
+              title="Disconnect"
+              className="flex size-9 items-center justify-center rounded-control text-on-sign/70 transition-colors hover:bg-on-sign/10 hover:text-on-sign"
             >
-              Disconnect
+              <LogOut aria-hidden className="size-4" />
             </button>
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-7xl px-5 pt-8 pb-20">
+      <main id="main" className="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-5">
         <Outlet />
       </main>
       <Toaster
         position="bottom-right"
-        toastOptions={{
-          className: '!rounded-control !border-line !bg-ink !text-sheet !font-sans',
-        }}
+        toastOptions={{ className: '!rounded-control !border-0 !bg-sign !text-on-sign !font-sans' }}
       />
     </div>
   )

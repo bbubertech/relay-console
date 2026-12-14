@@ -6,7 +6,7 @@ import { destinationsQuery, sourcesQuery } from '@/api/queries'
 import { useConnection, useConnectionState } from './connection-context'
 
 const PAGES = [
-  { to: '/', label: 'Overview', keys: 'g o' },
+  { to: '/', label: 'Service status', keys: 'g s' },
   { to: '/events', label: 'Events', keys: 'g e' },
   { to: '/deliveries', label: 'Deliveries that gave up', keys: 'g d' },
   { to: '/routes', label: 'Routes', keys: 'g r' },
@@ -69,10 +69,10 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hidden items-center gap-2 rounded-control border border-line bg-sheet px-2.5 py-1 text-sm text-muted hover:border-line-strong hover:text-ink md:inline-flex"
+        className="hidden h-8 items-center gap-2 rounded-control border border-on-sign/25 px-2.5 text-sm text-on-sign/80 transition-colors hover:border-on-sign/60 hover:text-on-sign md:inline-flex"
       >
         Jump to
-        <kbd className="rounded-[4px] bg-ground px-1.5 font-sans text-xs">⌘K</kbd>
+        <kbd className="rounded-[2px] bg-on-sign/15 px-1.5 font-sans text-xs">⌘K</kbd>
       </button>
       <Command.Dialog
         open={open}

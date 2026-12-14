@@ -1,34 +1,57 @@
 import { stats } from '@/demo/handlers'
 import { createWorld } from '@/demo/store'
-import { layoutRoutes, routeHealth } from './routes'
+import { layoutNetwork, routeHealth } from './routes'
+import { SERVICE_LABEL, boardSummary, lineColour, serviceOf } from './service'
 import { stats as schema } from '@/api/schemas'
 
 const now = Date.UTC(2026, 11, 9, 15, 0)
 const data = schema.parse(JSON.parse(JSON.stringify(stats(createWorld(now), now))))
 
-describe('layoutRoutes', () => {
-  const map = layoutRoutes(data)
+describe('layoutNetwork', () => {
+  const net = layoutNetwork(data)
 
-  it('draws one route per destination, starting at its own source', () => {
-    expect(map.routes).toHaveLength(data.destinations.length)
-    for (const r of map.routes) {
-      const source = map.sources.find(
-        (s) => data.sources.find((x) => x.id === s.id)!.slug === r.sourceSlug,
-      )!
-      expect(r.from.y).toBe(source.y)
+  it('draws one line per source and one branch per destination', () => {
+    expect(net.lines.map((l) => l.source.slug)).toEqual(['billing', 'identity', 'shop'])
+    expect(net.lines.flatMap((l) => l.branches)).toHaveLength(data.destinations.length)
+  })
+
+  it('bends every branch at exactly 45 degrees', () => {
+    for (const line of net.lines) {
+      for (const b of line.branches.slice(1)) {
+        const [, , , , splitX, , diagX, diagY] = b.path.split(' ')
+        expect(Number(diagX) - Number(splitX)).toBe(Number(diagY) - line.y)
+      }
     }
   })
 
-  it('centres each source on its destinations', () => {
-    const billing = map.sources.find((s) => s.name === 'Billing API')!
-    const ys = map.destinations.filter((d) => d.stats.source === 'billing').map((d) => d.y)
-    expect(billing.y).toBe((Math.min(...ys) + Math.max(...ys)) / 2)
+  it('keeps lines apart and puts every station in its own row', () => {
+    const ys = net.lines.flatMap((l) => l.branches.map((b) => b.y))
+    expect(new Set(ys).size).toBe(ys.length)
+    expect(net.height).toBeGreaterThan(Math.max(...ys))
+  })
+})
+
+describe('service', () => {
+  const byName = (name: string) => data.destinations.find((d) => d.name === name)!
+
+  it('speaks like a status board', () => {
+    expect(serviceOf(byName('Ledger'))).toBe('disruption')
+    expect(serviceOf(byName('Old analytics'))).toBe('suspended')
+    expect(SERVICE_LABEL[serviceOf(byName('CRM contacts'))]).toBe('Good service')
   })
 
-  it('makes busier routes thicker', () => {
-    const crm = map.routes.find((r) => r.destination.name === 'CRM sync')!
-    const slack = map.routes.find((r) => r.destination.name === 'Slack alerts')!
-    expect(crm.width).toBeGreaterThan(slack.width)
+  it('names the disrupted route in the summary', () => {
+    expect(boardSummary(data)).toEqual({ text: 'Disruption to Ledger.', worst: 'disruption' })
+  })
+
+  it('reports good service when nothing is wrong', () => {
+    const calm = {
+      ...data,
+      destinations: data.destinations
+        .filter((d) => d.name !== 'Ledger')
+        .map((d) => ({ ...d, hours: d.hours.map((h) => ({ ...h, retrying: 0, dead: 0 })) })),
+    }
+    expect(boardSummary(calm).text).toBe('Good service on all 5 routes.')
   })
 })
 
@@ -79,5 +102,14 @@ describe('groupFailures', async () => {
       ['CRM', 0, 1],
     ])
     expect(groups[0]!.latest.lastError).toBe('error at 9')
+  })
+})
+
+describe('lineColour', () => {
+  it('gives a source the same colour whatever order the list is in', () => {
+    expect(lineColour('shop', ['shop', 'billing', 'identity'])).toBe(
+      lineColour('shop', ['billing', 'identity', 'shop']),
+    )
+    expect(lineColour('billing', ['shop', 'billing'])).toBe('var(--color-metro-1)')
   })
 })

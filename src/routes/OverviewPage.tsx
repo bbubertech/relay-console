@@ -1,14 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
+import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react'
 import { statsQuery } from '@/api/queries'
 import { useConnection } from '@/app/connection-context'
 import { formatNumber } from '@/app/format'
-import { headline } from '@/app/headline'
-import { cx } from '@/ui/cx'
+import { clock } from '@/app/format-time'
 import { NeedsAttention } from '@/overview/NeedsAttention'
-import { RouteMap } from '@/overview/RouteMap'
+import { NetworkMap } from '@/overview/NetworkMap'
+import { boardSummary } from '@/overview/service'
+import { StatusBoard } from '@/overview/StatusBoard'
 import { Throughput } from '@/overview/Throughput'
+import { cx } from '@/ui/cx'
 import { QueryState } from '@/ui/QueryState'
-import { Sheet } from '@/ui/Sheet'
 
 export function OverviewPage() {
   const connection = useConnection()
@@ -17,47 +19,67 @@ export function OverviewPage() {
   return (
     <QueryState query={query} what="the relay's numbers">
       {(stats) => {
-        const { text, tone } = headline(stats)
+        const summary = boardSummary(stats)
         const { received, succeeded, retrying, dead } = stats.totals
+        const Icon = summary.worst === 'good' ? CheckCircle2 : AlertTriangle
         return (
-          <div className="flex flex-col gap-8">
-            <h1
-              className={cx(
-                'max-w-[26ch] font-display text-3xl leading-[1.1] font-semibold tracking-tight text-balance md:text-4xl',
-                tone === 'fail' && 'text-fail',
-              )}
-            >
-              {text}
-            </h1>
-            <dl className="tabular flex flex-wrap gap-x-12 gap-y-4">
-              {[
-                [received, 'received'],
-                [succeeded, 'delivered'],
-                [retrying, 'being retried'],
-                [dead, 'gave up'],
-              ].map(([n, label]) => (
-                <div key={label} className="flex flex-col-reverse">
-                  <dt className="text-sm text-muted">{label}</dt>
-                  <dd className="font-display text-2xl font-semibold">
-                    {formatNumber(n as number)}
-                  </dd>
+          <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b-[3px] border-ink pb-3">
+                <div>
+                  <h1 className="text-3xl leading-none font-bold tracking-tight">Service status</h1>
+                  <p
+                    className={cx(
+                      'mt-2.5 flex items-center gap-2 font-semibold',
+                      summary.worst === 'disruption' && 'text-fail',
+                      summary.worst === 'delays' && 'text-warn',
+                      summary.worst === 'good' && 'text-ok',
+                    )}
+                  >
+                    <Icon aria-hidden className="size-4.5" strokeWidth={2.25} />
+                    {summary.text}
+                  </p>
                 </div>
-              ))}
-            </dl>
-
-            <Sheet className="px-1 pt-2 md:px-4 md:pt-5" flush>
-              <div className="px-4 pb-4 md:px-0">
-                <RouteMap stats={stats} />
+                <p className="flex items-center gap-1.5 text-sm text-muted">
+                  <Clock aria-hidden className="size-3.5" />
+                  Updated {clock(stats.generatedAt)}, refreshes every 15 seconds
+                </p>
               </div>
-            </Sheet>
 
-            <div className="grid items-start gap-6 lg:grid-cols-[1.7fr_1fr]">
-              <Sheet title="Deliveries per hour">
-                <Throughput stats={stats} />
-              </Sheet>
-              <Sheet title="Needs attention">
+              <div className="grid overflow-hidden rounded-sheet border border-line bg-sheet lg:grid-cols-[minmax(340px,400px)_1fr]">
+                <div className="border-line lg:border-r">
+                  <StatusBoard stats={stats} />
+                </div>
+                <div className="hidden px-4 pt-5 pb-3 md:block">
+                  <NetworkMap stats={stats} />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid items-start gap-x-10 gap-y-10 lg:grid-cols-[1.6fr_1fr]">
+              <section aria-labelledby="day-heading">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
+                  <h2 id="day-heading" className="text-lg font-bold">
+                    Last 24 hours
+                  </h2>
+                  <p className="tabular text-sm text-ink-2">
+                    {formatNumber(received)} webhooks in, {formatNumber(succeeded)} deliveries out,{' '}
+                    {formatNumber(retrying)} retrying, {formatNumber(dead)} gave up
+                  </p>
+                </div>
+                <div className="pt-4">
+                  <Throughput stats={stats} />
+                </div>
+              </section>
+              <section aria-labelledby="disruptions-heading">
+                <h2
+                  id="disruptions-heading"
+                  className="border-b-2 border-ink pb-2 text-lg font-bold"
+                >
+                  Disruptions
+                </h2>
                 <NeedsAttention failures={stats.failures} destinations={stats.destinations} />
-              </Sheet>
+              </section>
             </div>
           </div>
         )

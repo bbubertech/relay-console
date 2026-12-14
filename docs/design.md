@@ -5,43 +5,51 @@ Relay console is for the person on call for
 something is wrong, or to check that nothing is. The interface has one job: show
 where traffic is flowing and where it is stuck, then make the fix one click away.
 
-## The one bold thing
+## Where the look comes from
 
-The overview is a **route map**: sources on the left, destinations on the right, and a
-line for every route between them. Line weight follows volume; colour follows health.
-That map is the only decorated element in the product. Everything else is quiet:
-hairlines, white sheets, no shadows, no gradients.
+A relay moves things from a few origins to many destinations on fixed routes. Public
+transport has solved how to show that for a hundred years, so the console borrows
+its signage instead of a generic dashboard kit:
+
+- The home page is a **service status board**. Each source is a line, each destination
+  a stop, and the status is said in the words people already know: good service,
+  delays, disruption, suspended. "Disruption to Ledger" reads faster than "6 dead
+  deliveries in 3 hours".
+- Beside it, a **network map** draws the same thing: one coloured line per source,
+  branching at 45° to its destinations. A stop with a problem changes shape as well as
+  colour (a diamond for disruption, a dashed line when suspended), so it works without
+  colour.
+- The header is a black sign bar with white type, the way a platform sign is.
+
+That map and board are the only decorated parts. Tables, forms and panels stay plain:
+white sheets, one grey rule between rows, small radii, no shadows, no gradients.
 
 ## Colour
 
-| Token  | Hex       | Use                                                                 |
-| ------ | --------- | ------------------------------------------------------------------- |
-| ground | `#E9ECE8` | Page background, a cool sage grey                                   |
-| sheet  | `#FAFBF9` | Panels, tables, dialogs                                             |
-| ink    | `#121719` | Text and primary buttons                                            |
-| muted  | `#5F6B6D` | Secondary text                                                      |
-| route  | `#2D4BD1` | Routes, links, focus rings. Only things that move or lead somewhere |
-| ok     | `#1D8160` | Delivered                                                           |
-| warn   | `#B97F03` | Retrying                                                            |
-| fail   | `#C93A22` | Gave up                                                             |
+| Token     | Hex       | Use                                                      |
+| --------- | --------- | -------------------------------------------------------- |
+| ground    | `#F5F5F2` | Page background                                          |
+| sheet     | `#FFFFFF` | Panels, tables, dialogs                                  |
+| ink       | `#1B1B1D` | Text, the sign bar, primary buttons                      |
+| muted     | `#66676C` | Secondary text                                           |
+| route     | `#0B5CAD` | Links and focus rings                                    |
+| ok        | `#127A55` | Good service, delivered                                  |
+| warn      | `#A86400` | Delays, retrying                                         |
+| fail      | `#C3261A` | Disruption, gave up                                      |
+| metro 1–5 | various   | Source lines, given by slug so a source keeps its colour |
 
-Signal colours only ever describe delivery outcomes, and never on their own: every
-lamp has a word next to it, or a visually hidden one where the column already says
-it.
+Status colours only describe delivery health, and never on their own: every marker
+has a word next to it. Line colours only identify a source; they never mean good or
+bad.
 
 ## Type
 
-- **Bricolage Grotesque** for headings and large numbers. Its slightly irregular
-  shapes keep a data-heavy screen from looking like every other dashboard.
-- **Instrument Sans** for everything else, at 15 px with a 1.2 scale.
-- **JetBrains Mono** only for payloads and ids, which really are code.
-
-Headlines are sentences that say what is going on ("3 deliveries gave up in the last
-hour"), not labels.
+**Overpass** throughout, a typeface drawn after the US highway signage alphabet. It
+was made to be read at a glance from a distance, which is what a status board asks of
+it. Overpass Mono is used only for payloads and ids, which really are code.
 
 ## Motion
 
-One orchestrated moment: on the route map, small pulses travel along each route at a
-rate that follows its traffic. Nothing else animates on its own. Panels and drawers
-move only in answer to the user. With reduced motion turned on, the pulses stop and
-the lines stay.
+One moment: when the status page opens, the lines of the network map draw in from
+their source. Nothing else moves on its own. Panels and drawers move only in answer
+to the user. With reduced motion turned on, the map appears already drawn.

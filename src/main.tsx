@@ -1,6 +1,5 @@
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/instrument-sans'
-import '@fontsource-variable/jetbrains-mono'
+import '@fontsource-variable/overpass'
+import '@fontsource-variable/overpass-mono'
 import './styles.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

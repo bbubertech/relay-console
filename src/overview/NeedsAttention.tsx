@@ -38,15 +38,15 @@ export function NeedsAttention({
   const idOf = (name: string) => destinations.find((d) => d.name === name)?.id
   if (failures.length === 0) {
     return (
-      <p className="py-6 text-ink-2">
-        Nothing is failing. Retries and deliveries that gave up show up here.
+      <p className="py-5 text-ink-2">
+        No disruptions. Retries and deliveries that gave up are listed here.
       </p>
     )
   }
   return (
-    <ul className="-mx-5 divide-y divide-line">
+    <ul className="divide-y divide-line">
       {groupFailures(failures).map((g) => (
-        <li key={g.destination} className="flex flex-col gap-1.5 px-5 py-3.5">
+        <li key={g.destination} className="flex flex-col gap-1.5 py-3">
           <div className="flex items-baseline justify-between gap-3">
             <Link
               to="/deliveries"
@@ -69,9 +69,7 @@ export function NeedsAttention({
             )}
           </div>
           {g.latest.lastError && (
-            <p className="line-clamp-2 font-mono text-xs leading-relaxed text-muted">
-              {g.latest.lastError}
-            </p>
+            <p className="line-clamp-2 text-sm text-muted">{g.latest.lastError}</p>
           )}
         </li>
       ))}

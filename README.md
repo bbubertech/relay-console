@@ -7,13 +7,13 @@ It shows where webhooks flow and where they are stuck, and turns the usual fixes
 **[Open the live demo](https://bbubertech.github.io/relay-console/?demo)**. It runs
 entirely in the browser on a day of made-up traffic, with an outage on one destination.
 
-![Overview: a headline naming the failing destination, the route map and hourly deliveries](docs/screenshots/overview.png)
+![Service status: a board of sources and their destinations next to a network map, with one disruption](docs/screenshots/overview.png)
 
 ## What it does
 
-- **Overview.** One sentence says the worst thing happening right now. Below it, a
-  route map draws every source and destination: line weight follows volume, colour
-  follows the last three hours' health, and pulses travel along live routes.
+- **Service status.** A board in the style of a transit status page: every source is a
+  line, every destination a stop, each with good service, delays, disruption or
+  suspended, worst first. A network map draws the same lines next to it.
 - **Events.** Every accepted webhook, newest first, with source and type filters in
   the URL. Opening one shows each destination's delivery and the payload.
 - **Deliveries.** The ones that gave up, the ones retrying, and the ones delivered.
@@ -21,12 +21,12 @@ entirely in the browser on a day of made-up traffic, with an outage on one desti
 - **Routes.** Sources and their destinations. Add, edit, pause or delete a destination;
   rotate a source's secret. New secrets are shown once.
 - **Jump anywhere** with <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>, or <kbd>g</kbd> then
-  <kbd>o</kbd>, <kbd>e</kbd>, <kbd>d</kbd> or <kbd>r</kbd>.
+  <kbd>s</kbd>, <kbd>e</kbd>, <kbd>d</kbd> or <kbd>r</kbd>.
 
 |                                                                               |                                                                                       |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | ![Event detail panel with deliveries and payload](docs/screenshots/event.png) | ![Deliveries that gave up, three selected for retry](docs/screenshots/deliveries.png) |
-| ![Routes grouped by source with pause switches](docs/screenshots/routes.png)  | <img src="docs/screenshots/mobile.png" alt="Overview on a phone" width="260">         |
+| ![Routes grouped by source with pause switches](docs/screenshots/routes.png)  | <img src="docs/screenshots/mobile.png" alt="Service status on a phone" width="260">   |
 
 ## Stack
 
@@ -47,7 +47,7 @@ entirely in the browser on a day of made-up traffic, with an outage on one desti
 src/
   api/        client, Zod schemas, queries and mutations
   app/        connection, router, shell, palette, formatting
-  overview/   route map layout (pure functions) and its SVG
+  overview/   status board, network map layout (pure functions) and its SVG
   events/     table and detail panel
   deliveries/ search params
   routing/    source and destination forms
@@ -78,7 +78,7 @@ npm test
 ```
 
 The tests render the whole app against the same mock handlers the demo uses: connecting,
-the route map layout, URL filters, the event panel, bulk retry with a partial failure,
+the network map layout, URL filters, the event panel, bulk retry with a partial failure,
 form validation from the browser and from the relay, and keyboard navigation. CI runs
 lint, formatting, type checks, tests and a build on every push, and publishes the demo
 to GitHub Pages.

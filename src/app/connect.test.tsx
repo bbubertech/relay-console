@@ -18,9 +18,8 @@ describe('connecting', () => {
 
     await user.click(screen.getByRole('button', { name: 'Use demo data' }))
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-      /gave up in the last 24 hours/,
-    )
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Service status')
+    expect(screen.getByText('Disruption to Ledger.')).toBeInTheDocument()
     expect(screen.getByText('Demo data')).toBeInTheDocument()
     expect(sessionStorage.getItem('relay-console.connection')).toContain('"demo":true')
   })
