@@ -235,7 +235,7 @@ export function DeliveriesPage() {
                         </td>
                         <td className="max-w-md px-5 py-3">
                           <span
-                            className="line-clamp-1 font-mono text-xs text-ink-2"
+                            className="line-clamp-1 text-sm text-ink-2"
                             title={d.lastError ?? undefined}
                           >
                             {d.lastError ?? '—'}

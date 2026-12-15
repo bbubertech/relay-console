@@ -1,3 +1,4 @@
+import { lineColour } from '@/overview/service'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -61,6 +62,10 @@ export function RoutingPage() {
                 <SourceSheet
                   key={s.id}
                   source={s}
+                  colour={lineColour(
+                    s.slug,
+                    list.map((x) => x.slug),
+                  )}
                   destinations={(destinations.data ?? []).filter((d) => d.sourceId === s.id)}
                   onEdit={(d) => setPanel({ kind: 'destination', editing: d })}
                 />
@@ -92,10 +97,12 @@ export function RoutingPage() {
 
 function SourceSheet({
   source,
+  colour,
   destinations,
   onEdit,
 }: {
   source: Source
+  colour: string
   destinations: Destination[]
   onEdit: (d: Destination) => void
 }) {
@@ -106,7 +113,8 @@ function SourceSheet({
   return (
     <section
       aria-labelledby={`source-${source.id}`}
-      className="rounded-sheet border border-line bg-sheet"
+      className="rounded-sheet border border-t-4 border-line bg-sheet"
+      style={{ borderTopColor: colour }}
     >
       <header className="flex flex-wrap items-start justify-between gap-4 px-5 pt-4 pb-3">
         <div>
@@ -117,7 +125,7 @@ function SourceSheet({
             {source.name}
           </h2>
           <p className="text-sm text-muted">
-            Sends to <code className="font-mono text-[13px] text-ink-2">/ingest/{source.slug}</code>
+            Sends to <code className="text-ink-2">/ingest/{source.slug}</code>
           </p>
         </div>
         {confirmRotate ? (

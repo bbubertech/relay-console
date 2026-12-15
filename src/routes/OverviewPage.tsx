@@ -57,7 +57,7 @@ export function OverviewPage() {
             </div>
 
             <div className="grid items-start gap-x-10 gap-y-10 lg:grid-cols-[1.6fr_1fr]">
-              <section aria-labelledby="day-heading">
+              <section aria-labelledby="day-heading" className="min-w-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
                   <h2 id="day-heading" className="text-lg font-bold">
                     Last 24 hours
